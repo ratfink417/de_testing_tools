@@ -1,0 +1,18 @@
+---
+services:
+  de_testing_tools:
+    image: de_testing/de_testing_tools 
+    build: ./de_testing_tools
+    container_name: de_testing_tools
+    volumes:
+      - ./suricata/logs:/artifacts/
+      - ./suricata/rules:/suricata_tests/rules
+
+      - ./yara/logs:/artifacts/
+      - ./yara/rules:/yara_tests/rules
+
+      - ./zeek/logs:/artifacts/
+      - ./zeek/scripts:/zeek_tests/scripts
+    stdin_open: true
+    tty: true
+    restart: unless-stopped

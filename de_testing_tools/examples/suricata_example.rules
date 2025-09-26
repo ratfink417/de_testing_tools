@@ -1,0 +1,1 @@
+alert ftp any any -> any any (msg:"FTP happened"; sid:3; rev:1;)

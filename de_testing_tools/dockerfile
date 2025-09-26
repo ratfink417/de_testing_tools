@@ -1,0 +1,37 @@
+# use latest zeek image
+FROM zeek/zeek:latest
+
+# create a folder for artifacts
+RUN mkdir -p /artifacts/files
+RUN mkdir -p /artifacts/pcap
+COPY ./artifacts/example.pcap /artifacts/pcap
+COPY ./artifacts/example_file /artifacts/files
+
+# make debian trixie main, contrib and non-free repos available
+COPY ./configs/sources.list /etc/apt/sources.list
+RUN apt update -y && apt upgrade -y
+
+# setup suricata
+RUN apt -y install autoconf automake build-essential cargo 
+RUN apt -y install cbindgen libjansson-dev libpcap-dev libpcre2-dev 
+RUN apt -y install libtool libyaml-dev make pkg-config rustc zlib1g-dev
+RUN apt -y install suricata
+RUN mkdir -p /suricata_tests/rules
+RUN mkdir -p /artifacts/suricata/logs
+COPY ./examples/suricata_example.rules /suricata_tests/rules
+
+# setup yara
+RUN apt -y install yara 
+RUN mkdir -p /yara_tests/rules
+RUN mkdir -p /artifacts/yara/logs
+COPY ./examples/yara_example.yara /yara_tests/rules
+
+# add scripts used for testing zeek code
+RUN mkdir -p /zeek_tests/scripts
+RUN mkdir -p /artifacts/zeek/logs
+
+# setup helper scripts for running tests
+RUN mkdir -p /scripts
+COPY ./scripts/* /scripts
+ENV PATH="$PATH:/scripts"
+ENTRYPOINT ["/bin/bash"]
