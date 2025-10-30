@@ -1,0 +1,11 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	conn
+#open	2025-10-13-17-48-49
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	duration	orig_bytes	resp_bytes	conn_state	local_orig	local_resp	missed_bytes	history	orig_pkts	orig_ip_bytes	resp_pkts	resp_ip_bytes	tunnel_parents	ip_proto
+#types	time	string	addr	port	addr	port	enum	string	interval	count	count	string	bool	bool	count	string	count	count	count	count	set[string]	count
+1367411052.077243	CfPmeB1GkeC8CQ31D	192.168.0.10	3445	192.168.0.253	50618	udp	spicy_tftp	0.181558	24795	196	SF	T	T	0	Dd	49	26167	49	1568	-	17
+1367411051.972852	CPLB5k16xkdTOPMTGd	192.168.0.253	50618	192.168.0.10	69	udp	spicy_tftp	-	-	-	S0	T	T	0	D	1	48	0	0	-	17
+#close	2025-10-13-17-48-49

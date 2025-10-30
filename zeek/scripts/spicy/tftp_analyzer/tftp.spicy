@@ -1,0 +1,80 @@
+# This is the grammar to be used for parsing tftp, it's where I started and it probably makes sense for most
+# projects to start here. This is where you'll define "units" which 
+
+# define a namespace that other files making use of this grammar will use to refer to the units it provides
+# refs to this will be like <NAMESPACE>::unit in this case TFTP::Packet as it's the only "public" unit defined
+module TFTP;
+
+# the "spicy" module is imported because we make use of the "spicy::accept_input()" function which reports a 
+# confirmation to the host program "zeek" that the parser appears to be processing it's expected input format.
+import spicy;
+
+# this enumerator makes it a lot easier to assign values to the Opcode value used in this parser. if something
+# changes, it's a lot easier to consistently use helpful names to refer to opcode values that are going to be 
+# used often and have a single block of code where we can redefine them if the meanings of those values ever 
+# change or get expanded.
+type Opcode = enum {
+  RRQ = 1,
+  WRQ = 2,
+  DAT = 3,
+  ACK = 4,
+  ERR = 5
+};
+
+# this the only unit (in this parser) that we will expose to files that import this module.
+# in the case of tftp, we can handle every packet with just the one unit that parses an opcode value
+# at the start of the packet to decide which "privately" maintained sub-units to employ with the "Packet"
+# unit defined here.
+public type Packet = unit {
+  opcode: uint16 &convert=Opcode($$); # uses the &convert attribute to transform the first "uint16" value encountered
+                                      # agaianst the "Opcode" enum. $$ refers to the value that was consumed by this 
+  switch (self.opcode)
+  {
+    Opcode::RRQ -> rrq:Request(True);   # when the "RRQ" value of the "Opcode" enum "1" is encountered -> produce "rrq" which 
+                                        # will be the output of the current content being parsed by the "Request" sub-unit
+                                        # given the "True" parameter.
+    Opcode::WRQ -> wrq:Request(False);  # "WRQ" works similar, but uses the "False" parameter value. this is used by that
+                                        # sub-unit to determine if a read or write is being processed.
+
+    Opcode::DAT -> dat:Data;            # These 3 simply activate when corresponding "Opcode" values are consumed.
+    Opcode::ACK -> ack:Acknowledgement; # they each just produce data resulting from their parser against the current
+    Opcode::ERR -> err:Error;           # content being sent to them.
+  };
+
+  on %done{
+    spicy::accept_input();
+  }
+};
+
+# This sub-unit accepts a bool parameter to determine if the content it was given was a read or write request (rrq/wrq)
+# from the switch statement in the "Packet" unit above. this will supply a value "True or False" to the "is_read" property
+# that will be in the output of this unit. like... because of this, Request's "self" object will now have "self.is_read"
+# so, when it's printed in the "Packet" unit's "%done" hook, that value can be seen.
+type Request = unit(is_read: bool){
+  filename: bytes &until=b"\x00";
+  mode: bytes &until=b"\x00";
+
+  # this is pointless and probably just confusing to see. I just put it here to see if you could use the parameter
+  # in condition logic done in the sub-unit and kept it here cuz it works.
+  on %done {
+    print "%s request" % (is_read ? "read" : "write");
+  }
+};
+
+# these next 3 units are pretty simple. you can look up those &eod and &until attributes in the zeek docs.
+# the good thing to know there is that they are called "attributes" so when you are trying to figure out wtf
+# each of them does, you have like an anchor word that might help you search around for which ones apply to 
+# which data types err whatever context you are searching for... HTH 
+type Data = unit {
+  block_num: uint16;
+  data: bytes &eod;
+};
+
+type Acknowledgement = unit {
+  ack_num: uint16;
+};
+
+type Error = unit {
+  error_code: uint16;
+  error_message: bytes &until=b"\x00";
+};

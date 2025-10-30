@@ -30,6 +30,14 @@ COPY ./examples/yara_example.yara /yara_tests/rules
 RUN mkdir -p /zeek_tests/scripts
 RUN mkdir -p /artifacts/zeek/logs
 
+# install other tools you'll end up needing for one reason or another
+RUN apt -y install tcpdump
+RUN apt -y install python3
+RUN apt -y install pipx
+RUN pipx install zeekscript
+RUN pipx ensurepath
+RUN echo "$(register-python-argcomplete pipx)" >> /root/.bashrc
+
 # setup helper scripts for running tests
 RUN mkdir -p /scripts
 COPY ./scripts/* /scripts

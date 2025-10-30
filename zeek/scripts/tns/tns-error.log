@@ -1,0 +1,10 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	tns-error
+#open	2025-10-07-21-06-14
+#fields	ts	uid	orig_h	orig_p	resp_h	resp_p	user	error
+#types	string	string	addr	port	addr	port	string	string
+2057-12-03 01:09:41	COJ8sYPks26ku6jG	192.168.1.219	3330	192.168.1.221	1521	hanyf	ORA-01403:                 
+#close	2025-10-07-21-06-14

@@ -1,0 +1,23 @@
+# bring the spicy grammar for TFTP defined in tftp.spicy 
+# via that line that created the namespace for this grammar
+# module TFTP;
+import TFTP;
+
+# Defines a new analyzer we will be referring to in the .evt file "TFTP".
+# named here as "spicy::TFTP" because the spicy:: framework is what will provide this parser
+protocol analyzer spicy::TFTP over UDP: # this will be an analyzer that processes UDP packets
+    parse with TFTP::Packet, # This is the public unit defined in tftp.spicy and it's the entry point for the analyzer.
+    port 69/udp; # activate this analyzer for all udp traffic on port 69 (tftp's well-known port)
+
+# on TFTP::Request if (is_read) -> event... -- 
+# when a "Request" unit will be parsed, check the "is_read" bool and raise either 
+# a tftp::read_request or write_request event (for a script to handle)
+on TFTP::Request if (is_read) -> event tftp::read_request($conn, $is_orig, self.filename, self.mode);
+on TFTP::Request if (!is_read) -> event tftp::write_request($conn, $is_orig, self.filename, self.mode);
+
+# on TFTP::... -> event tftp::...
+# when any of these 3 units are to be parsed, raise the corresponding event
+# create a conn record, 
+on TFTP::Data -> event tftp::data($conn, $is_orig, self.block_num, self.data);
+on TFTP::Acknowledgement -> event tftp::ack($conn, $is_orig, self.ack_num);
+on TFTP::Error -> event tftp::error($conn, $is_orig, self.error_code, self.error_message);
